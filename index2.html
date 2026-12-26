@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>VEFS — Infernal Realm</title>
+
+<style>
+
+/* ==========================================
+   VEFS — INFERNAL REALM V3
+   FULLSCREEN PANORAMIC EDITION
+========================================== */
+
+*,
+*::before,
+*::after {
+
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+:root {
+
+    --blood: #b71930;
+    --crimson: #751021;
+    --dark: #080205;
+    --gold: #ffae4b;
+
+}
+
+/* ==========================================
+   PLEIN ÉCRAN
+========================================== */
+
+html,
+body {
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: #080205;
+
+}
+
+body {
+
+    font-family: Georgia, serif;
+
+}
+
+/* ==========================================
+   FENÊTRE PRINCIPALE
+========================================== */
+
+.viewport {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+
+    overflow: hidden;
+
+    background: #080205;
+
+}
+
+/* ==========================================
+   UNIVERS PANORAMIQUE
+========================================== */
+
+.realm {
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 100%;
+    height: 100%;
+
+    max-width: none;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+    border-radius: 0;
+
+    isolation: isolate;
+
+    container-type: inline-size;
+
+}
+
+/* ==========================================
+   ILLUSTRATION PRINCIPALE
+========================================== */
+
+.panorama {
+
+    position: absolute;
+
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: none;
+    max-height: none;
+
+    object-fit: cover;
+    object-position: center center;
+
+    pointer-events: none;
+    user-select: none;
+
+    z-index: 0;
+
+}
+
+/* ==========================================
+   INTERFACE INTERACTIVE
+========================================== */
+
+.interface {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 5;
+
+    pointer-events: none;
+
+}
+
+.interface > * {
+
+    pointer-events: auto;
+
+}
+
+/* ==========================================
+   EMPLACEMENTS DU PROFIL
+========================================== */
+
+.avatar,
+.identity,
+.about,
+.badges,
+.details,
+.inventory,
+.actions {
+
+    position: absolute;
+
+}
+
+/* ==========================================
+   CHARGEMENT
+========================================== */
+
+.loading {
+
+    position: fixed;
+
+    inset: 0;
+
+    display: grid;
+    place-content: center;
+
+    background: #080205;
+
+    color: #c42a3c;
+
+    font-size: clamp(22px, 3vw, 48px);
+
+    letter-spacing: 12px;
+
+    z-index: 100;
+
+    transition: opacity .45s ease;
+
+    pointer-events: none;
+
+}
+
+.loading.loaded {
+
+    opacity: 0;
+
+}
+
+/* ==========================================
+   MODE PERFORMANCE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation: none !important;
+        transition: none !important;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- ÉCRAN DE CHARGEMENT -->
+
+<div class="loading" id="loading">
+
+    VEFS
+
+</div>
+
+<!-- SITE PLEIN ÉCRAN -->
+
+<div class="viewport" id="viewport">
+
+    <main class="realm" id="realm">
+
+        <!-- ILLUSTRATION -->
+
+        <img
+
+            id="panorama"
+
+            class="panorama"
+
+            src="https://raw.githubusercontent.com/watashiwaloic/vefs/main/panorama.png"
+
+            alt="VEFS — Infernal Realm"
+
+            draggable="false"
+
+            fetchpriority="high"
+
+        >
+
+        <!-- INTERFACE -->
+
+        <div class="interface">
+
+            <div class="avatar"></div>
+
+            <div class="identity"></div>
+
+            <div class="actions"></div>
+
+            <div class="about"></div>
+
+            <div class="badges"></div>
+
+            <div class="details"></div>
+
+            <div class="inventory"></div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+/* ==========================================
+   VEFS — FULLSCREEN ENGINE
+========================================== */
+
+const panorama = document.getElementById("panorama");
+
+const realm = document.getElementById("realm");
+
+const viewport = document.getElementById("viewport");
+
+const loading = document.getElementById("loading");
+
+/* ==========================================
+   ADAPTATION À L'ÉCRAN
+========================================== */
+
+function resizeRealm() {
+
+    if (!panorama.naturalWidth) return;
+
+    const screenWidth = viewport.clientWidth;
+
+    const screenHeight = viewport.clientHeight;
+
+    const imageWidth = panorama.naturalWidth;
+
+    const imageHeight = panorama.naturalHeight;
+
+    const scale = Math.max(
+
+        screenWidth / imageWidth,
+
+        screenHeight / imageHeight
+
+    );
+
+    realm.style.width =
+        (imageWidth * scale) + "px";
+
+    realm.style.height =
+        (imageHeight * scale) + "px";
+
+}
+
+/* ==========================================
+   CHARGEMENT DU PANORAMA
+========================================== */
+
+function initializeRealm() {
+
+    resizeRealm();
+
+    loading.classList.add("loaded");
+
+    setTimeout(() => {
+
+        loading.style.display = "none";
+
+    }, 500);
+
+}
+
+function showError() {
+
+    loading.textContent = "Image introuvable";
+
+    loading.style.letterSpacing = "2px";
+
+    loading.style.fontSize = "20px";
+
+}
+
+panorama.addEventListener("load", initializeRealm);
+
+panorama.addEventListener("error", showError);
+
+if (panorama.complete) {
+
+    if (panorama.naturalWidth) {
+
+        initializeRealm();
+
+    } else {
+
+        showError();
+
+    }
+
+}
+
+/* ==========================================
+   REDIMENSIONNEMENT AUTOMATIQUE
+========================================== */
+
+const observer = new ResizeObserver(resizeRealm);
+
+observer.observe(viewport);
+
+</script>
+
+<style>
+
+/* ============================================
+   VEFS — INFERNAL REALM V3.1
+   INTERACTIVE EXTENSION
+============================================ */
+
+:root {
+    --vefs-gold: #ffdbad;
+    --vefs-red: #ff5261;
+    --vefs-white: #f6d9cf;
+    --vefs-dark: #110309;
+    --vefs-border: #872638;
+}
+
+.interface {
+    container-type: inline-size;
+    color: var(--vefs-white);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.interface button,
+.vefs-settings,
+.vefs-dialog button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.interface button:focus-visible,
+.vefs-settings:focus-visible,
+.vefs-dialog button:focus-visible {
+    outline: 2px solid #ffd298;
+    outline-offset: 3px;
+}
+
+/* ============================================
+   POSITIONNEMENT RELATIF À L'ILLUSTRATION
+============================================ */
+
+.vefs-position {
+    position: absolute;
+    left: var(--x);
+    top: calc(50% + var(--y));
+    transform: translate(-50%, -50%);
+}
+
+/* ============================================
+   AVATAR
+============================================ */
+
+.vefs-avatar {
+
+    --x: 50%;
+    --y: -10.35cqw;
+
+    width: 10.6cqw;
+    aspect-ratio: 1;
+
+    border: none;
+    border-radius: 50%;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle,
+            #430913,
+            #160207 75%
+        );
+
+    color: #e6a097;
+
+    display: grid;
+    place-items: center;
+
+    box-shadow:
+        inset 0 0 2cqw #0009;
+
+    transition:
+        box-shadow .25s ease;
+
+}
+
+.vefs-avatar:hover {
+
+    box-shadow:
+        inset 0 0 1cqw #0009,
+        0 0 1.3cqw #ff243c65;
+
+}
+
+.vefs-avatar img {
+
+    width: 100%;
+    height: 100%;
+
+    position: absolute;
+    inset: 0;
+
+    object-fit: cover;
+    object-position: center;
+
+}
+
+.vefs-avatar span {
+
+    font-size: .65cqw;
+    letter-spacing: .09cqw;
+
+}
+
+.vefs-avatar img[hidden] {
+    display: none;
+}
+
+/* ============================================
+   NOM DU PROFIL
+============================================ */
+
+.vefs-name {
+
+    --x: 50%;
+    --y: .65cqw;
+
+    width: 13cqw;
+
+    text-align: center;
+    pointer-events: none !important;
+
+}
+
+.vefs-name h1 {
+
+    margin: 0;
+
+    font-family: Georgia, serif;
+
+    font-size: 1.85cqw;
+
+    font-weight: bold;
+
+    line-height: 1;
+
+    letter-spacing: .27cqw;
+
+    text-indent: .27cqw;
+
+    color: #ffdbb0;
+
+    background:
+        linear-gradient(
+            180deg,
+            #fff5d8,
+            #ffbc85 52%,
+            #d3483e
+        );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    filter:
+        drop-shadow(0 2px 2px #140006);
+
+}
+
+.vefs-name p {
+
+    margin-top: .25cqw;
+
+    font-size: .53cqw;
+
+    color: #f8c8b6;
+
+    text-transform: uppercase;
+
+    letter-spacing: .17cqw;
+
+    text-shadow:
+        0 2px 3px black;
+
+}
+
+/* ============================================
+   BOUTONS INTÉGRÉS AU DESSIN
+============================================ */
+
+.vefs-action {
+
+    width: 4.6cqw;
+    height: 1.55cqw;
+
+    display: grid;
+    place-items: center;
+
+    border: 0;
+
+    background: transparent;
+
+    color: #ffddbd;
+
+    font-size: .54cqw;
+
+    font-weight: bold;
+
+    letter-spacing: .035cqw;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+
+    border-radius: .3cqw;
+
+    text-shadow:
+        0 2px 2px #000;
+
+    transition:
+        background .2s,
+        color .2s,
+        box-shadow .2s;
+
+}
+
+.vefs-action:hover {
+
+    color: #fff4cf;
+
+    background: #ff2e3e30;
+
+    box-shadow:
+        inset 0 0 .5cqw #ff443b50,
+        0 0 .5cqw #ff242875;
+
+}
+
+.vefs-action:active {
+    background: #ff403b60;
+}
+
+.vefs-message {
+
+    --x: 36.2%;
+    --y: 2.95cqw;
+
+}
+
+.vefs-profile {
+
+    --x: 33.65%;
+    --y: 5.72cqw;
+
+}
+
+.vefs-friend {
+
+    --x: 63.8%;
+    --y: 2.95cqw;
+
+}
+
+.vefs-collection {
+
+    --x: 66.25%;
+    --y: 5.72cqw;
+
+}
+
+/* ============================================
+   CADRES DE CONTENU
+============================================ */
+
+.vefs-panel {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    overflow: hidden;
+
+    text-align: center;
+
+    padding: .2cqw .4cqw;
+
+}
+
+.vefs-panel h2 {
+
+    flex-shrink: 0;
+
+    font-size: .93cqw;
+
+    font-weight: normal;
+
+    text-transform: uppercase;
+
+    letter-spacing: .13cqw;
+
+    color: #ffd6ad;
+
+    text-shadow:
+        0 2px 2px #000,
+        0 0 .35cqw #dc172a80;
+
+    margin: 0;
+
+}
+
+.vefs-divider {
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: .3cqw;
+
+    width: 85%;
+
+    color: #e9454c;
+
+    font-size: .55cqw;
+
+    margin: .25cqw 0 .4cqw;
+
+}
+
+.vefs-divider::before,
+.vefs-divider::after {
+
+    content: "";
+
+    flex: 1;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #b73543
+        );
+
+}
+
+.vefs-divider::after {
+    transform: rotate(180deg);
+}
+
+.vefs-content {
+
+    width: 100%;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        #9b2737 transparent;
+
+}
+
+.vefs-content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.vefs-content::-webkit-scrollbar-thumb {
+    background: #9b2737;
+    border-radius: 10px;
+}
+
+/* ============================================
+   ABOUT ME
+============================================ */
+
+.vefs-about {
+
+    --x: 15.7%;
+    --y: 7.45cqw;
+
+    width: 14cqw;
+    height: 7.05cqw;
+
+}
+
+.vefs-bio {
+
+    color: #efd0c6;
+
+    font-size: .58cqw;
+
+    line-height: 1.65;
+
+    white-space: pre-wrap;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* ============================================
+   IDENTITY
+============================================ */
+
+.vefs-details {
+
+    --x: 84.7%;
+    --y: 7.45cqw;
+
+    width: 15.2cqw;
+    height: 7.35cqw;
+
+}
+
+.vefs-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: .5cqw;
+
+    padding: .25cqw .4cqw;
+
+    border-bottom:
+        1px solid #8a253945;
+
+    font-size: .54cqw;
+
+    color: #e5b8ae;
+
+}
+
+.vefs-row strong {
+
+    color: #ffdbb4;
+
+    font-weight: normal;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* ============================================
+   COLLECTION CENTRALE
+============================================ */
+
+.vefs-badges {
+
+    --x: 50%;
+    --y: 9.05cqw;
+
+    width: 20cqw;
+    height: 8.25cqw;
+
+}
+
+.vefs-badges h2 {
+    font-size: .86cqw;
+}
+
+.vefs-grid {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-content: flex-start;
+
+    flex-wrap: wrap;
+
+    gap: .17cqw;
+
+    padding: .12cqw;
+
+}
+
+.vefs-grid img {
+
+    display: block;
+
+    width: var(--badge-size, 32px);
+    height: var(--badge-size, 32px);
+
+    object-fit: contain;
+
+    transition: transform .15s;
+
+}
+
+.vefs-grid img:hover {
+
+    transform: scale(1.15);
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+.vefs-empty {
+
+    background: transparent;
+
+    border: 1px dashed #b1344855;
+
+    color: #c99691;
+
+    padding: .8cqw 1.4cqw;
+
+    font-size: .58cqw;
+
+    border-radius: .25cqw;
+
+    transition: .2s;
+
+}
+
+.vefs-empty:hover {
+
+    border-color: #ef4456;
+
+    color: #ffe1c5;
+
+    background: #a3132520;
+
+}
+
+.vefs-counter {
+
+    margin-top: .3cqw;
+
+    font-size: .42cqw;
+
+    color: #cf7778;
+
+    letter-spacing: .08cqw;
+
+}
+
+/* ============================================
+   INVENTAIRE INTERACTIF
+============================================ */
+
+.vefs-item {
+
+    --y: 17.85cqw;
+
+    width: 3.25cqw;
+    height: 3.05cqw;
+
+    background: transparent;
+
+    border: 1px solid transparent;
+
+    border-radius: .3cqw;
+
+    transition:
+        box-shadow .2s,
+        background .2s;
+
+}
+
+.vefs-item:hover {
+
+    background: #ff471d19;
+
+    box-shadow:
+        inset 0 0 .7cqw #ff613b80,
+        0 0 .5cqw #e6152980;
+
+    border-color: #ff9d6970;
+
+}
+
+.vefs-item::after {
+
+    content: attr(data-tip);
+
+    position: absolute;
+
+    bottom: 115%;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    white-space: nowrap;
+
+    padding: .3cqw .55cqw;
+
+    background: #160308f5;
+
+    border: 1px solid #922437;
+
+    color: #ffdfbb;
+
+    border-radius: .18cqw;
+
+    font-size: .48cqw;
+
+    visibility: hidden;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+}
+
+.vefs-item:hover::after,
+.vefs-item:focus-visible::after {
+
+    visibility: visible;
+
+    opacity: 1;
+
+}
+
+/* ============================================
+   ROUE DENTÉE
+============================================ */
+
+.vefs-settings {
+
+    position: fixed;
+
+    top: 18px;
+    right: 20px;
+
+    z-index: 80;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+
+    background: #160307dc;
+
+    border: 1px solid #a42b40;
+
+    color: #ffbcad;
+
+    font-size: 25px;
+
+    display: grid;
+    place-items: center;
+
+    transition:
+        transform .3s,
+        background .3s;
+
+}
+
+.vefs-settings:hover {
+
+    transform: rotate(60deg);
+
+    background: #721425;
+
+}
+
+/* ============================================
+   FENÊTRES GOTHIQUES
+============================================ */
+
+.vefs-dialog {
+
+    position: fixed;
+
+    inset: 0;
+
+    margin: auto;
+
+    width: min(680px, 92vw);
+
+    max-height: 85dvh;
+
+    overflow-y: auto;
+
+    padding: 32px;
+
+    border: 2px solid #8c2637;
+
+    border-radius: 14px;
+
+    color: #f0d2c7;
+
+    font-family: Georgia, serif;
+
+    background:
+
+        radial-gradient(
+            ellipse at top,
+            #3d0c18,
+            transparent 55%
+        ),
+
+        #100307;
+
+    box-shadow:
+        0 0 40px #000,
+        inset 0 0 30px #0008;
+
+    scrollbar-color: #8c2637 #150408;
+
+}
+
+.vefs-dialog::backdrop {
+    background: #050104dc;
+}
+
+.vefs-dialog h2 {
+
+    color: #ffdab1;
+
+    text-align: center;
+
+    text-transform: uppercase;
+
+    letter-spacing: 3px;
+
+    margin: 10px 0 25px;
+
+}
+
+.vefs-dialog p {
+
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+
+}
+
+.vefs-dialog label {
+
+    display: block;
+
+    margin: 15px 0 6px;
+
+    color: #df9d95;
+
+    font-size: 15px;
+
+}
+
+.vefs-dialog input,
+.vefs-dialog textarea {
+
+    display: block;
+
+    width: 100%;
+
+    border: 1px solid #60202d;
+
+    border-radius: 6px;
+
+    padding: 12px;
+
+    background: #0b0205;
+
+    color: #ffe5d5;
+
+    font: inherit;
+
+}
+
+.vefs-dialog textarea {
+
+    min-height: 120px;
+
+    resize: vertical;
+
+}
+
+.vefs-dialog input:focus,
+.vefs-dialog textarea:focus {
+
+    outline: 1px solid #db4254;
+
+}
+
+.vefs-dialog button {
+
+    padding: 12px 18px;
+
+    border: 1px solid #a82e42;
+
+    border-radius: 6px;
+
+    background:
+        linear-gradient(
+            #661427,
+            #310711
+        );
+
+    color: #ffdbbc;
+
+    font-size: 15px;
+
+}
+
+.vefs-dialog button:hover {
+    background: #931d35;
+}
+
+.vefs-dialog .vefs-close {
+
+    position: absolute;
+
+    right: 15px;
+    top: 15px;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    font-size: 22px;
+
+}
+
+.vefs-dialog hr {
+
+    border: none;
+
+    height: 1px;
+
+    margin: 24px 0;
+
+    background: #732132;
+
+}
+
+.vefs-save {
+
+    width: 100%;
+
+    margin-top: 24px;
+
+}
+
+.vefs-large {
+
+    width: min(1100px, 92vw);
+
+}
+
+.vefs-large .vefs-grid {
+
+    gap: 8px;
+
+    padding: 20px;
+
+}
+
+.vefs-admin-badges {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    max-height: 220px;
+
+    overflow-y: auto;
+
+    margin-top: 15px;
+
+}
+
+.vefs-admin-badges button {
+
+    padding: 5px;
+
+    position: relative;
+
+}
+
+.vefs-admin-badges img {
+
+    display: block;
+
+    width: 36px;
+    height: 36px;
+
+    object-fit: contain;
+
+}
+
+.vefs-admin-badges button:hover {
+    background: #bf2237;
+}
+
+.vefs-status {
+
+    margin-top: 12px;
+
+    color: #ffb5a6;
+
+    font-size: 14px;
+
+}
+
+/* ============================================
+   NAVIGATION POUR PETITS ÉCRANS
+============================================ */
+
+.vefs-mobile {
+
+    display: none;
+
+    position: fixed;
+
+    left: 12px;
+    bottom: 12px;
+    right: 12px;
+
+    z-index: 70;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+}
+
+.vefs-mobile button {
+
+    cursor: pointer;
+
+    padding: 10px 13px;
+
+    border: 1px solid #8c2637;
+
+    border-radius: 5px;
+
+    background: #19050bed;
+
+    color: #ffddbf;
+
+    font-family: Georgia, serif;
+
+}
+
+@media (max-width: 1150px),
+       (max-aspect-ratio: 17/10),
+       (min-aspect-ratio: 27/10) {
+
+    .vefs-mobile {
+        display: flex;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .vefs-dialog {
+        padding: 25px 18px;
+    }
+
+    .vefs-settings {
+
+        width: 40px;
+        height: 40px;
+
+        top: 10px;
+        right: 10px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .interface *,
+    .vefs-settings {
+
+        transition: none !important;
+        animation: none !important;
+
+    }
+
+}
+
+</style>
+
+<script>
+
+/* ============================================
+   VEFS — INTERACTIVE ENGINE
+============================================ */
+
+(() => {
+
+const ui = document.querySelector(".interface");
+
+if (!ui) {
+    console.error("Interface VEFS introuvable.");
+    return;
+}
+
+/* ============================================
+   CONFIGURATION PAR DÉFAUT
+============================================ */
+
+const defaults = {
+
+    username: "VEFS",
+
+    subtitle: "The Fallen",
+
+    bio:
+        "Welcome to my infernal realm.\n\n" +
+        "A wandering soul between darkness and fire.",
+
+    memberSince: "12 September 2022",
+
+    location: "The Underworld",
+
+    status: "The Fallen",
+
+    avatar: "https://www.imvu.com/catalog/web_av_pic.php?u=347908496",
+
+    badges: [],
+
+    badgeSize: 32,
+
+    profileURL: "https://avatars.imvu.com/vefs",
+
+    messageURL: "",
+
+    friendURL: ""
+
+};
+
+let data = { ...defaults };
+
+const $ = id => document.getElementById(id);
+
+/* ============================================
+   CRÉATION DE L'INTERFACE
+============================================ */
+
+ui.innerHTML = `
+
+    <!-- AVATAR -->
+
+    <button
+        class="vefs-position vefs-avatar"
+        id="vefsAvatar"
+        data-action="settings"
+        aria-label="Modifier l'avatar"
+        title="Modifier mon avatar">
+
+        <span id="vefsAvatarText">
+            + AVATAR
+        </span>
+
+        <img
+            id="vefsAvatarImage"
+            alt="Avatar VEFS"
+            hidden>
+
+    </button>
+
+    <!-- NOM -->
+
+    <section class="vefs-position vefs-name">
+
+        <h1 id="vefsUsername">VEFS</h1>
+
+        <p id="vefsSubtitle">The Fallen</p>
+
+    </section>
+
+    <!-- BOUTONS -->
+
+    <button
+        class="vefs-position vefs-action vefs-message"
+        data-action="message">
+
+        Message
+
+    </button>
+
+    <button
+        class="vefs-position vefs-action vefs-profile"
+        data-action="profile">
+
+        Profile
+
+    </button>
+
+    <button
+        class="vefs-position vefs-action vefs-friend"
+        data-action="friend">
+
+        Add Friend
+
+    </button>
+
+    <button
+        class="vefs-position vefs-action vefs-collection"
+        data-action="badges">
+
+        Badges
+
+    </button>
+
+    <!-- ABOUT ME -->
+
+    <section class="vefs-position vefs-panel vefs-about">
+
+        <h2>About Me</h2>
+
+        <div class="vefs-divider">◆</div>
+
+        <div
+            class="vefs-content vefs-bio"
+            id="vefsBio">
+        </div>
+
+    </section>
+
+    <!-- COLLECTION -->
+
+    <section class="vefs-position vefs-panel vefs-badges">
+
+        <h2>Badge Collection</h2>
+
+        <div class="vefs-divider">◆</div>
+
+        <div class="vefs-content">
+
+            <div
+                class="vefs-grid"
+                id="vefsBadgeGrid">
+            </div>
+
+        </div>
+
+        <div
+            class="vefs-counter"
+            id="vefsBadgeCount">
+        </div>
+
+    </section>
+
+    <!-- IDENTITY -->
+
+    <section class="vefs-position vefs-panel vefs-details">
+
+        <h2>Identity</h2>
+
+        <div class="vefs-divider">◆</div>
+
+        <div class="vefs-content">
+
+            <div class="vefs-row">
+                <span>Username</span>
+                <strong id="vefsInfoName"></strong>
+            </div>
+
+            <div class="vefs-row">
+                <span>Member Since</span>
+                <strong id="vefsSince"></strong>
+            </div>
+
+            <div class="vefs-row">
+                <span>Location</span>
+                <strong id="vefsLocation"></strong>
+            </div>
+
+            <div class="vefs-row">
+                <span>Status</span>
+                <strong id="vefsStatus"></strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- INVENTAIRE -->
+
+    <button
+        class="vefs-position vefs-item"
+        style="--x:40%"
+        data-action="home"
+        data-tip="Accueil"
+        aria-label="Accueil">
+    </button>
+
+    <button
+        class="vefs-position vefs-item"
+        style="--x:44%"
+        data-action="about"
+        data-tip="About Me"
+        aria-label="About Me">
+    </button>
+
+    <button
+        class="vefs-position vefs-item"
+        style="--x:48%"
+        data-action="profile"
+        data-tip="IMVU Profile"
+        aria-label="IMVU Profile">
+    </button>
+
+    <button
+        class="vefs-position vefs-item"
+        style="--x:52%"
+        data-action="badges"
+        data-tip="Badge Collection"
+        aria-label="Badge Collection">
+    </button>
+
+    <button
+        class="vefs-position vefs-item"
+        style="--x:56%"
+        data-action="identity"
+        data-tip="Identity"
+        aria-label="Identity">
+    </button>
+
+    <button
+        class="vefs-position vefs-item"
+        style="--x:60%"
+        data-action="settings"
+        data-tip="Administration"
+        aria-label="Administration">
+    </button>
+
+`;
+
+/* ============================================
+   ADMINISTRATION
+============================================ */
+
+document.body.insertAdjacentHTML("beforeend", `
+
+    <button
+        class="vefs-settings"
+        data-action="settings"
+        aria-label="Administration"
+        title="Administration">
+
+        ⚙
+
+    </button>
+
+    <nav class="vefs-mobile">
+
+        <button data-action="about">
+            About Me
+        </button>
+
+        <button data-action="badges">
+            Badges
+        </button>
+
+        <button data-action="identity">
+            Identity
+        </button>
+
+        <button data-action="profile">
+            Profile
+        </button>
+
+        <button data-action="message">
+            Message
+        </button>
+
+        <button data-action="friend">
+            Friend
+        </button>
+
+    </nav>
+
+    <dialog class="vefs-dialog" id="vefsAdmin">
+
+        <button
+            class="vefs-close"
+            data-action="close"
+            aria-label="Fermer">
+
+            ×
+
+        </button>
+
+        <h2>Infernal Editor</h2>
+
+        <label>Avatar</label>
+
+        <input
+            type="file"
+            id="editAvatar"
+            accept="image/png,image/jpeg,image/webp,image/gif">
+
+        <label>Pseudo</label>
+
+        <input
+            id="editUsername"
+            maxlength="16">
+
+        <label>Sous-titre</label>
+
+        <input
+            id="editSubtitle"
+            maxlength="35">
+
+        <label>Biographie</label>
+
+        <textarea id="editBio"></textarea>
+
+        <label>Date de création du compte</label>
+
+        <input id="editSince">
+
+        <label>Localisation</label>
+
+        <input id="editLocation">
+
+        <label>Statut</label>
+
+        <input id="editStatus">
+
+        <hr>
+
+        <h2>IMVU</h2>
+
+        <label>Lien du profil</label>
+
+        <input
+            id="editProfileURL"
+            type="url">
+
+        <label>Lien Message</label>
+
+        <input
+            id="editMessageURL"
+            type="url"
+            placeholder="https://...">
+
+        <label>Lien Add Friend</label>
+
+        <input
+            id="editFriendURL"
+            type="url"
+            placeholder="https://...">
+
+        <hr>
+
+        <h2>Badges</h2>
+
+        <label>Importer plusieurs badges</label>
+
+        <input
+            id="editBadges"
+            type="file"
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            multiple>
+
+        <label>
+            Taille :
+            <strong id="vefsSizeValue"></strong>
+        </label>
+
+        <input
+            id="editBadgeSize"
+            type="range"
+            min="20"
+            max="64"
+            step="1">
+
+        <label>
+            Clique sur un badge pour le retirer.
+        </label>
+
+        <div
+            class="vefs-admin-badges"
+            id="vefsAdminBadges">
+        </div>
+
+        <button
+            class="vefs-save"
+            id="vefsSave">
+
+            ◆ ENREGISTRER ◆
+
+        </button>
+
+        <p
+            class="vefs-status"
+            id="vefsSaveStatus"
+            role="status">
+        </p>
+
+    </dialog>
+
+    <dialog
+        class="vefs-dialog vefs-large"
+        id="vefsModal">
+
+        <button
+            class="vefs-close"
+            data-action="close"
+            aria-label="Fermer">
+
+            ×
+
+        </button>
+
+        <h2 id="vefsModalTitle"></h2>
+
+        <div id="vefsModalContent"></div>
+
+    </dialog>
+
+`);
+
+/* ============================================
+   INDEXEDDB
+============================================ */
+
+function openDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            "VEFS_INFERNAL_V3",
+            1
+        );
+
+        request.onupgradeneeded = () => {
+
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains("profile")) {
+                db.createObjectStore("profile");
+            }
+
+        };
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+
+}
+
+async function saveProfile(profile) {
+
+    const db = await openDatabase();
+
+    try {
+
+        await new Promise((resolve, reject) => {
+
+            const transaction = db.transaction(
+                "profile",
+                "readwrite"
+            );
+
+            transaction
+                .objectStore("profile")
+                .put(profile, "main");
+
+            transaction.oncomplete = () => resolve();
+
+            transaction.onabort = () => {
+                reject(transaction.error);
+            };
+
+        });
+
+    } finally {
+
+        db.close();
+
+    }
+
+}
+
+async function loadProfile() {
+
+    const db = await openDatabase();
+
+    try {
+
+        return await new Promise((resolve, reject) => {
+
+            const request = db
+                .transaction("profile", "readonly")
+                .objectStore("profile")
+                .get("main");
+
+            request.onsuccess = () => {
+                resolve(request.result);
+            };
+
+            request.onerror = () => {
+                reject(request.error);
+            };
+
+        });
+
+    } finally {
+
+        db.close();
+
+    }
+
+}
+
+/* ============================================
+   IMPORTATION DES IMAGES
+============================================ */
+
+function readImage(file) {
+
+    return new Promise((resolve, reject) => {
+
+        const accepted = [
+            "image/png",
+            "image/jpeg",
+            "image/gif",
+            "image/webp"
+        ];
+
+        if (!accepted.includes(file.type)) {
+
+            reject(
+                new Error("Format non accepté : " + file.name)
+            );
+
+            return;
+
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            reject(
+                new Error("Image supérieure à 5 Mo : " + file.name)
+            );
+
+            return;
+
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            resolve(reader.result);
+        };
+
+        reader.onerror = () => {
+            reject(reader.error);
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+/* ============================================
+   AFFICHAGE DES BADGES
+============================================ */
+
+function drawBadges(container, badges, size) {
+
+    container.replaceChildren();
+
+    container.style.setProperty(
+        "--badge-size",
+        size + "px"
+    );
+
+    if (!badges.length) {
+
+        const button = document.createElement("button");
+
+        button.className = "vefs-empty";
+
+        button.textContent = "+ Ajouter mes badges";
+
+        button.dataset.action = "settings";
+
+        container.appendChild(button);
+
+        return;
+
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    badges.forEach((badge, index) => {
+
+        const image = document.createElement("img");
+
+        image.src = badge.src;
+
+        image.alt = badge.name || "Badge " + (index + 1);
+
+        image.title = image.alt;
+
+        image.loading = "lazy";
+
+        image.decoding = "async";
+
+        fragment.appendChild(image);
+
+    });
+
+    container.appendChild(fragment);
+
+}
+
+/* ============================================
+   ACTUALISATION DU PROFIL
+============================================ */
+
+function render() {
+
+    $("vefsUsername").textContent = data.username;
+
+    $("vefsSubtitle").textContent = data.subtitle;
+
+    $("vefsBio").textContent = data.bio;
+
+    $("vefsInfoName").textContent = data.username;
+
+    $("vefsSince").textContent = data.memberSince;
+
+    $("vefsLocation").textContent = data.location;
+
+    $("vefsStatus").textContent = data.status;
+
+    const avatar = $("vefsAvatarImage");
+
+    if (data.avatar) {
+
+        avatar.src = data.avatar;
+
+        avatar.hidden = false;
+
+        $("vefsAvatarText").hidden = true;
+
+    } else {
+
+        avatar.hidden = true;
+
+        avatar.removeAttribute("src");
+
+        $("vefsAvatarText").hidden = false;
+
+    }
+
+    drawBadges(
+        $("vefsBadgeGrid"),
+        data.badges,
+        data.badgeSize
+    );
+
+    $("vefsBadgeCount").textContent =
+        data.badges.length + " BADGES";
+
+}
+
+/* ============================================
+   ÉDITEUR
+============================================ */
+
+let draftBadges = [];
+let draftAvatar = "";
+
+function renderAdminBadges() {
+
+    const container = $("vefsAdminBadges");
+
+    container.replaceChildren();
+
+    draftBadges.forEach((badge, index) => {
+
+        const button = document.createElement("button");
+
+        const image = document.createElement("img");
+
+        image.src = badge.src;
+
+        image.alt = badge.name || "Badge";
+
+        image.loading = "lazy";
+
+        button.title = "Supprimer " + image.alt;
+
+        button.appendChild(image);
+
+        button.addEventListener("click", () => {
+
+            draftBadges.splice(index, 1);
+
+            renderAdminBadges();
+
+        });
+
+        container.appendChild(button);
+
+    });
+
+}
+
+function openEditor() {
+
+    $("vefsModal").close();
+
+    $("editUsername").value = data.username;
+
+    $("editSubtitle").value = data.subtitle;
+
+    $("editBio").value = data.bio;
+
+    $("editSince").value = data.memberSince;
+
+    $("editLocation").value = data.location;
+
+    $("editStatus").value = data.status;
+
+    $("editProfileURL").value = data.profileURL;
+
+    $("editMessageURL").value = data.messageURL;
+
+    $("editFriendURL").value = data.friendURL;
+
+    $("editBadgeSize").value = data.badgeSize;
+
+    $("vefsSizeValue").textContent =
+        data.badgeSize + " px";
+
+    $("editAvatar").value = "";
+
+    $("editBadges").value = "";
+
+    $("vefsSaveStatus").textContent = "";
+
+    draftBadges = [...data.badges];
+
+    draftAvatar = data.avatar;
+
+    renderAdminBadges();
+
+    $("vefsAdmin").showModal();
+
+}
+
+$("editBadgeSize").addEventListener("input", event => {
+
+    $("vefsSizeValue").textContent =
+        event.target.value + " px";
+
+});
+
+$("editAvatar").addEventListener("change", async event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    $("vefsSave").disabled = true;
+
+    try {
+
+        draftAvatar = await readImage(file);
+
+        $("vefsSaveStatus").textContent =
+            "Avatar prêt à être enregistré.";
+
+    } catch (error) {
+
+        $("vefsSaveStatus").textContent = error.message;
+
+    } finally {
+
+        $("vefsSave").disabled = false;
+
+    }
+
+});
+
+$("editBadges").addEventListener("change", async event => {
+
+    const files = Array.from(event.target.files);
+
+    $("vefsSave").disabled = true;
+
+    let imported = 0;
+
+    const errors = [];
+
+    try {
+
+        for (const file of files) {
+
+            try {
+
+                const src = await readImage(file);
+
+                draftBadges.push({
+
+                    src,
+
+                    name: file.name
+
+                });
+
+                imported++;
+
+            } catch (error) {
+
+                errors.push(error.message);
+
+            }
+
+        }
+
+        renderAdminBadges();
+
+        $("vefsSaveStatus").textContent =
+            imported + " badge(s) ajouté(s)." +
+            (errors.length ? "\n" + errors.join("\n") : "");
+
+    } finally {
+
+        $("vefsSave").disabled = false;
+
+        event.target.value = "";
+
+    }
+
+});
+
+/* ============================================
+   ENREGISTREMENT
+============================================ */
+
+$("vefsSave").addEventListener("click", async () => {
+
+    const newData = {
+
+        username:
+            $("editUsername").value.trim() || "VEFS",
+
+        subtitle:
+            $("editSubtitle").value,
+
+        bio:
+            $("editBio").value,
+
+        memberSince:
+            $("editSince").value,
+
+        location:
+            $("editLocation").value,
+
+        status:
+            $("editStatus").value,
+
+        avatar:
+            draftAvatar,
+
+        badges:
+            [...draftBadges],
+
+        badgeSize:
+            Number($("editBadgeSize").value),
+
+        profileURL:
+            $("editProfileURL").value.trim(),
+
+        messageURL:
+            $("editMessageURL").value.trim(),
+
+        friendURL:
+            $("editFriendURL").value.trim()
+
+    };
+
+    $("vefsSave").disabled = true;
+
+    try {
+
+        await saveProfile(newData);
+
+        data = newData;
+
+        render();
+
+        $("vefsAdmin").close();
+
+    } catch (error) {
+
+        console.error(error);
+
+        data = newData;
+
+        render();
+
+        $("vefsSaveStatus").textContent =
+            "Modifications affichées, mais la sauvegarde " +
+            "locale a échoué. Vérifie le stockage du navigateur.";
+
+    } finally {
+
+        $("vefsSave").disabled = false;
+
+    }
+
+});
+
+/* ============================================
+   FENÊTRES INTERACTIVES
+============================================ */
+
+function openModal(title) {
+
+    $("vefsModalTitle").textContent = title;
+
+    const content = $("vefsModalContent");
+
+    content.replaceChildren();
+
+    $("vefsModal").showModal();
+
+    return content;
+
+}
+
+function showText(title, text) {
+
+    const content = openModal(title);
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = text;
+
+    content.appendChild(paragraph);
+
+}
+
+function openCollection() {
+
+    const content = openModal(
+        "Badge Collection — " + data.badges.length
+    );
+
+    const grid = document.createElement("div");
+
+    grid.className = "vefs-grid";
+
+    content.appendChild(grid);
+
+    drawBadges(
+        grid,
+        data.badges,
+        data.badgeSize
+    );
+
+}
+
+/* ============================================
+   LIENS IMVU
+============================================ */
+
+function openIMVU(link, name) {
+
+    if (!link) {
+
+        showText(
+            name,
+            "Configure le lien " + name +
+            " dans la roue dentée ⚙."
+        );
+
+        return;
+
+    }
+
+    try {
+
+        const url = new URL(link);
+
+        const validDomain =
+            url.hostname === "imvu.com" ||
+            url.hostname.endsWith(".imvu.com");
+
+        if (
+            url.protocol !== "https:" ||
+            !validDomain
+        ) {
+
+            throw new Error("Lien IMVU incorrect");
+
+        }
+
+        window.open(
+            url.href,
+            "_blank",
+            "noopener,noreferrer"
+        );
+
+    } catch {
+
+        showText(
+            "Lien incorrect",
+            "Vérifie l'adresse IMVU dans les paramètres."
+        );
+
+    }
+
+}
+
+/* ============================================
+   GESTION DE TOUS LES CLICS
+============================================ */
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest("[data-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.action;
+
+    switch (action) {
+
+        case "settings":
+
+            openEditor();
+
+            break;
+
+        case "profile":
+
+            openIMVU(data.profileURL, "Profile");
+
+            break;
+
+        case "message":
+
+            openIMVU(data.messageURL, "Message");
+
+            break;
+
+        case "friend":
+
+            openIMVU(data.friendURL, "Add Friend");
+
+            break;
+
+        case "badges":
+
+            openCollection();
+
+            break;
+
+        case "about":
+
+            showText("About Me", data.bio);
+
+            break;
+
+        case "identity":
+
+            showText(
+                "Identity",
+
+                "Username : " + data.username +
+
+                "\n\nMember Since : " + data.memberSince +
+
+                "\n\nLocation : " + data.location +
+
+                "\n\nStatus : " + data.status
+
+            );
+
+            break;
+
+        case "home":
+
+            $("vefsModal").close();
+
+            $("vefsAdmin").close();
+
+            $("vefsAvatar").animate(
+
+                [
+                    { opacity: .5 },
+                    { opacity: 1 }
+                ],
+
+                {
+                    duration: 450
+                }
+
+            );
+
+            break;
+
+        case "close":
+
+            button.closest("dialog")?.close();
+
+            break;
+
+    }
+
+});
+
+/* ============================================
+   INITIALISATION
+============================================ */
+
+render();
+
+loadProfile()
+
+    .then(saved => {
+
+        if (saved) {
+
+            data = {
+
+                ...defaults,
+
+                ...saved
+
+            };
+
+            render();
+
+        }
+
+    })
+
+    .catch(error => {
+
+        console.warn(
+            "Sauvegarde locale indisponible :",
+            error
+        );
+
+    });
+
+})();
+
+</script>
+
+
+</body>
+
+</html>
